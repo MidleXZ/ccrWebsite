@@ -1,365 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ccrLauncher — A Minecraft Launcher</title>
-  <meta name="description" content="ccrLauncher — a Minecraft launcher with a good UI. That's all I can say." />
-  <meta name="theme-color" content="#04141c" />
-  <meta property="og:title" content="ccrLauncher" />
-  <meta property="og:description" content="A Minecraft launcher. A launcher with a good UI. That's all I can say." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304141c'/%3E%3Cpath d='M42 12a20 20 0 1 0 10 30A24 24 0 0 1 42 12z' fill='%23eef0d2'/%3E%3Ccircle cx='46' cy='20' r='3' fill='%2338e0a6'/%3E%3C/svg%3E" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <script>
-    // Used so content only starts hidden when JS is available to reveal it.
-    document.documentElement.classList.add("js");
-  </script>
-
-  <style>
-    :root {
-      --cream: #eef0d2;
-      --cream-bright: #f6f7df;
-      --ink: #16241d;
-      --night: #04141c;
-      --aurora: #2ee6a8;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: var(--cream);
-      background:
-        radial-gradient(1100px 500px at 85% -5%, rgba(38, 230, 168, 0.35), transparent 60%),
-        radial-gradient(900px 600px at 8% 108%, rgba(30, 220, 160, 0.30), transparent 60%),
-        radial-gradient(700px 500px at 92% 105%, rgba(30, 220, 160, 0.28), transparent 60%),
-        linear-gradient(180deg, #061a26 0%, #04141c 55%, #020c12 100%);
-      background-color: var(--night);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    ::selection { background: var(--aurora); color: var(--ink); }
-
-    /* ---------- Background video ---------- */
-    .bg-video {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      z-index: -2;
-    }
-
-    .bg-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(1, 8, 13, 0.42) 100%),
-        linear-gradient(180deg, rgba(2, 12, 18, 0.28) 0%, rgba(2, 12, 18, 0.05) 35%, rgba(2, 10, 14, 0.38) 100%);
-    }
-
-    /* ---------- Layout ---------- */
-    main { position: relative; z-index: 1; }
-
-    section {
-      min-height: 100vh;
-      min-height: 100svh;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      column-gap: 3rem;
-      padding: 6rem 5vw 7rem;
-    }
-
-    /* ---------- Headings ---------- */
-    h1, h2 {
-      font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(3.4rem, 8.2vw, 7.6rem);
-      line-height: 0.98;
-      letter-spacing: -0.01em;
-      color: var(--cream);
-      text-wrap: balance;
-    }
-
-    .subtitle {
-      margin-top: 1.15rem;
-      font-size: clamp(1rem, 1.55vw, 1.28rem);
-      font-weight: 400;
-      line-height: 1.45;
-      color: rgba(238, 240, 210, 0.92);
-    }
-
-    /* ---------- Buttons ---------- */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: fit-content;
-      padding: 0.72rem 1.45rem;
-      border-radius: 999px;
-      background: var(--cream);
-      color: var(--ink);
-      font-size: 0.98rem;
-      font-weight: 500;
-      line-height: 1;
-      text-decoration: none;
-      white-space: nowrap;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
-      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn:hover {
-      background: #ffffff;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .btn:active { transform: translateY(0) scale(0.97); }
-
-    .btn:focus-visible {
-      outline: 2px solid var(--aurora);
-      outline-offset: 3px;
-    }
-
-    /* Highlighted automatically for the visitor's own OS (set by JS below) */
-    .btn.recommended {
-      position: relative;
-      box-shadow: 0 0 0 2px rgba(238, 240, 210, 0.55), 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .btn.recommended::after {
-      content: "Your OS";
-      position: absolute;
-      top: -10px;
-      right: 14px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #0a2b20;
-      border: 1px solid rgba(238, 240, 210, 0.4);
-      color: var(--cream);
-      font-size: 0.58rem;
-      font-weight: 600;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      line-height: 1;
-    }
-
-    .download-btns {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.85rem;
-    }
-
-    .download-btns .btn {
-      font-size: 1.02rem;
-      padding: 0.78rem 1.35rem;
-    }
-
-    /* ---------- Scroll hint (hero only) ---------- */
-    .scroll-hint {
-      position: absolute;
-      left: 50%;
-      bottom: 4.2rem;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.35rem;
-      color: rgba(238, 240, 210, 0.65);
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .scroll-hint:hover { color: var(--cream); }
-
-    .scroll-hint svg {
-      width: 18px;
-      height: 18px;
-      animation: drift 2.2s ease-in-out infinite;
-    }
-
-    @keyframes drift {
-      0%, 100% { transform: translateY(0); opacity: 0.55; }
-      50% { transform: translateY(6px); opacity: 1; }
-    }
-
-    /* ---------- Footer disclaimer ---------- */
-    footer {
-      position: fixed;
-      left: 50%;
-      bottom: 1.35rem;
-      transform: translateX(-50%);
-      width: max-content;
-      max-width: calc(100vw - 2rem);
-      text-align: center;
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(238, 240, 210, 0.85);
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    /* ---------- Reveal animation ---------- */
-    .js .reveal {
-      opacity: 0;
-      transform: translateY(26px);
-      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js .reveal.inview {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .js .reveal.delay-1 { transition-delay: 0.12s; }
-    .js .reveal.delay-2 { transition-delay: 0.24s; }
-
-    /* ---------- Small screens ---------- */
-    @media (max-width: 720px) {
-      section {
-        grid-template-columns: 1fr;
-        align-content: center;
-        justify-items: start;
-        row-gap: 2.4rem;
-        padding: 5rem 1.5rem 6.5rem;
-      }
-
-      h1, h2 { font-size: clamp(3rem, 14vw, 4.6rem); }
-
-      .download-btns { align-items: flex-start; }
-
-      .scroll-hint { bottom: 3.4rem; }
-
-      footer {
-        bottom: 0.9rem;
-        font-size: 0.56rem;
-        letter-spacing: 0.04em;
-      }
-    }
-
-    /* ---------- Reduced motion ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .js .reveal { opacity: 1; transform: none; transition: none; }
-      .scroll-hint svg { animation: none; }
-      .btn { transition: none; }
-      .btn:hover { transform: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ccrLauncher — Minecraft Launcher</title>
+<meta name="description" content="Organize Minecraft instances, install mods and launch your worlds with ccrLauncher for Windows, macOS and Linux.">
+<meta name="theme-color" content="#04141c">
+<meta property="og:title" content="ccrLauncher">
+<meta property="og:type" content="website">
+<meta property="og:description" content="One Minecraft launcher for your worlds, mods and instances.">
+<link rel="icon" href="moon.svg">
+<link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-  <!-- Full-screen aurora background video (falls back to the CSS night-sky gradient) -->
-  <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true">
-    <source src="background.mp4" type="video/mp4" />
-  </video>
-  <div class="bg-overlay" aria-hidden="true"></div>
-
-  <main>
-
-    <!-- ===== Hero ===== -->
-    <section id="top" aria-label="ccrLauncher intro">
-      <div class="hero-text">
-        <h1 class="reveal">A Minecraft launcher.<br />ccrLauncher</h1>
-        <p class="subtitle reveal delay-1">A launcher with a good UI. That&rsquo;s all I can say.</p>
-      </div>
-
-      <a class="btn reveal delay-2" href="#download">Download</a>
-
-      <a class="scroll-hint" href="#download" aria-label="Scroll down to download options">
-        <span>Download</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </a>
-    </section>
-
-    <!-- ===== Downloads ===== -->
-    <section id="download" aria-label="Download ccrLauncher">
-      <div>
-        <h2 class="reveal">download<br />it here.</h2>
-      </div>
-
-      <div class="download-btns reveal delay-1">
-        <a class="btn" data-os="linux" href="https://github.com/MidleXZ/ccrLauncher/releases/download/v1.1.1/CCR.Launcher-0.1.0-linux-x86_64.AppImage">Download for Linux</a>
-        <a class="btn" data-os="macos" href="https://github.com/MidleXZ/ccrLauncher/releases/download/v1.1.3/CCR.Launcher-0.1.0-mac-universal.pkg">Download for macOS</a>
-        <a class="btn" data-os="windows" href="https://github.com/MidleXZ/ccrLauncher/releases/download/v1.1.1/CCR.Launcher-0.1.0-win-x64.exe">Download for Windows</a>
-      </div>
-    </section>
-
-  </main>
-
-  <footer>Not associated with Mojang Studios or Microsoft</footer>
-
-  <script>
-    // Reveal sections as they scroll into view
-    (function () {
-      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      // Respect reduced-motion: pause the background video and use the CSS gradient instead
-      var video = document.getElementById("bgVideo");
-      if (reduceMotion && video) {
-        video.removeAttribute("autoplay");
-        video.pause();
-        video.style.display = "none";
-      }
-
-      var items = document.querySelectorAll(".reveal");
-      if (reduceMotion || !("IntersectionObserver" in window)) {
-        items.forEach(function (el) { el.classList.add("inview"); });
-        return;
-      }
-
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("inview");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.2 });
-
-      items.forEach(function (el) { observer.observe(el); });
-    })();
-
-    // Highlight the download for the visitor's own operating system
-    (function () {
-      var platform = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "").toLowerCase();
-      var os = null;
-
-      if (platform.indexOf("win") !== -1) os = "windows";
-      else if (platform.indexOf("mac") !== -1) os = "macos";
-      else if (platform.indexOf("linux") !== -1 || platform.indexOf("x11") !== -1) os = "linux";
-
-      if (!os) return;
-
-      var btn = document.querySelector('.download-btns .btn[data-os="' + os + '"]');
-      if (btn) btn.classList.add("recommended");
-    })();
-  </script>
-
+<body id="top">
+<video muted loop playsinline poster="sky.webp" aria-hidden="true"></video>
+<header>
+  <a class="brand" href="#top"><img width="34" height="34" src="moon.svg" alt="">ccrLauncher</a>
+  <nav>
+    <a href="#preview">Preview</a>
+    <a href="https://github.com/MidleXZ/ccrLauncher">GitHub ↗</a>
+    <a class="outline" href="#download">Download</a>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Minecraft, <em>your way.</em></h1>
+    <p>Manage your instances, install mods and jump back into<br> your worlds from one clean Minecraft launcher.</p>
+    <a class="primary" href="#download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download ccrLauncher</span></a>
+    <a class="other" href="#download">All platforms ↓</a>
+  </section>
+  <section id="preview" aria-label="Launcher preview">
+    <div class="switch" role="group" aria-label="Choose a screen">
+      <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg>Home</button>
+      <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Instances</button>
+      <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg>Mods</button>
+    </div>
+    <div class="screen" aria-live="polite">
+      <img src="home.webp" alt="Home showing the active Minecraft instance and trending mods">
+      <img hidden src="instances.webp" alt="Instances grouped by mod loader with separate play and manage controls">
+      <img hidden src="mods.webp" alt="Mods browser showing Modrinth and CurseForge sources and install buttons">
+    </div>
+  </section>
+  <section id="download">
+    <h2>Download <em>ccrLauncher</em></h2>
+    <div class="systems">
+      <a id="Windows" href="https://github.com/MidleXZ/ccrLauncher/releases/download/v1.1.1/CCR.Launcher-0.1.0-win-x64.exe">Windows<small>x64 · EXE · v1.1.1</small></a>
+      <a id="macOS" href="https://github.com/MidleXZ/ccrLauncher/releases/download/v1.1.3/CCR.Launcher-0.1.0-mac-universal.pkg">macOS<small>Universal · PKG · v1.1.3</small></a>
+      <a id="Linux" href="https://github.com/MidleXZ/ccrLauncher/releases/download/v1.1.1/CCR.Launcher-0.1.0-linux-x86_64.AppImage">Linux<small>x86_64 · AppImage · v1.1.1</small></a>
+    </div>
+    <a class="other" href="https://github.com/MidleXZ/ccrLauncher/releases">View all releases ↗</a>
+  </section>
+</main>
+<footer>Not associated with Mojang Studios or Microsoft.<a href="#top">Back to top ↑</a></footer>
+<button id="motion" hidden aria-label="Pause background"></button>
+<script>
+const platform = navigator.userAgentData?.platform || navigator.platform
+const mobile = /Android|iPhone|iPad|CrOS/.test(navigator.userAgent) ||
+  (/Mac/.test(platform) && navigator.maxTouchPoints > 1)
+const os = /^Win/.test(platform) ? 'Windows' : /^Mac/.test(platform) ? 'macOS' :
+  /Linux/.test(platform) ? 'Linux' : null
+if (os && !mobile) {
+  document.querySelector('.primary').href = document.getElementById(os).href
+  document.querySelector('.primary span').textContent = 'Download for ' + os
+}
+const buttons = document.querySelectorAll('.switch button')
+buttons.forEach((button, index) => {
+  button.onclick = () => {
+    buttons.forEach(item => item.setAttribute('aria-pressed', item === button))
+    document.querySelectorAll('.screen img').forEach((img, i) => img.hidden = i !== index)
+  }
+})
+const video = document.querySelector('video')
+const motion = document.querySelector('#motion')
+function updateMotion() {
+  motion.textContent = video.paused ? '▶' : 'Ⅱ'
+  motion.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' background')
+}
+function play() {
+  if (!video.src) video.src = 'background.mp4'
+  video.play().catch(updateMotion)
+}
+video.onplay = video.onpause = updateMotion
+motion.onclick = () => video.paused ? play() : video.pause()
+updateMotion()
+motion.hidden = false
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) play()
+</script>
 </body>
 </html>
